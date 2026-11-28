@@ -76,8 +76,8 @@ def test_budget_and_context_errors(make_ctx):
 def test_report_existing_and_pending(tmp_path):
     from bench import report
     rows = report.existing_rows()
-    assert len(rows) == 21 and rows[0] == ["MCTest", "accuracy (final letter)", "600", "0.25", "0.14"]
+    assert len(rows) == 18 and rows[0] == ["MCTest", "accuracy (final letter)", "600", "0.25", "0.14"]
     new = report.new_rows(tmp_path, "none")
     assert len(new) == 5 and all(r[-1] == "pending" for r in new)
     report.write(rows + new, tmp_path / "out")
-    assert (tmp_path / "out" / "baseline_table.md").read_text(encoding="utf-8").count("\n") == 28
+    assert (tmp_path / "out" / "baseline_table.md").read_text(encoding="utf-8").count("\n") == 25

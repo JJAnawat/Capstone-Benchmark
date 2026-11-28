@@ -27,7 +27,8 @@ made the distillation data; stage 2 (training) produces the checkpoints this rep
 ## Benchmarks
 The friends' notebooks in the repo root (read 2026-11-28): `wongwian_english_benchmarks.ipynb`,
 `wongwian_math_benchmarks.ipynb`, `wongwian_thai_comprehension.ipynb` (transformers on Colab, greedy, rep. penalty
-1.0, caps 32/512/1,024, native `User:/Assistant:` template, model rev `fccaacf`). Done by the team (don't re-run or rescore): MCTest, Belebele, SST-2, BLiMP, Belebele-th, ThaiExam ONET, wisesight,
+1.0, caps 32/512/1,024, native `User:/Assistant:` template, model rev `fccaacf`). Done by the team (don't re-run or rescore): MCTest, Belebele, SST-2, BLiMP, Belebele-th, ThaiExam ONET (only the
+Thai subject `onet/thai` counts; the user, 2026-11-28), wisesight,
 Math500, MGSM, BBH direct/CoT, IFEval-EN, CoNaLa, MBPP; scores in `Benchmarking Results - ชีต1.csv`. The IFEval-EN,
 BBH, CoNaLa and MBPP notebooks are not in the repo. Added in `bench/` (2026-11-28; details in README):
 - `xnli_th`: `facebook/xnli` th test 5,010, lm-eval log-lik acc (local yaml: upstream uses validation). CC BY-NC.
