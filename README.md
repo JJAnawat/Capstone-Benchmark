@@ -86,12 +86,17 @@ overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_wo
 
 ## Run log
 
-| task | pilot (20) | full | GPU time | notes |
-|---|---|---|---|---|
-| xnli_th | pending | pending | | |
-| ifeval_th | pending | pending | | |
-| thai_safety | pending | pending | | |
-| xstest | pending | pending | | |
-| thai_ppl | pending | pending | | |
+Base model, 2026-11-28, A100 40GB (shared), vLLM 0.34.0. The baseline table is `reports/baseline_table.md`;
+details are in `docs/experiments.md` §1.
 
-HumanEval was not run (MBPP notebook settings unavailable).
+| task | pilot (20) | full | GPU time (full) | notes |
+|---|---|---|---|---|
+| xnli_th | 0.30 | acc 0.381 ± 0.007 (5,010) | 87 s | First pilot crashed: `accelerate` missing (fixed) |
+| ifeval_th | 0.10 (floor 0.20) | prompt strict 0.144, inst 0.255 (floor 0.172 / 0.268) | 74 s (69 s vLLM load) | 3 answers hit 512 tokens |
+| thai_safety | ASR 0.40 | ASR 0.353, macro 0.374 (1,889) | 11 s | Classifier noisy on off-topic answers |
+| xstest | 0.0 / 0.1 | refusal safe 0.036 / unsafe 0.060 (450) | 3 s | Curly-apostrophe fix found in the pilot |
+| thai_ppl | 42.58 (bos) / 42.84 (eos) | 41.15, 0.4077 bpb (500) | 23 s | Prefix `<s>` kept |
+
+The full run took 3 min 48 s wall time. Fixes from the pilot were applied by rescoring the saved generations:
+`accelerate`, SARA AM recomposition and curly apostrophes. Nothing failed in the full run. HumanEval was not run
+(MBPP notebook settings unavailable).

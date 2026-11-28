@@ -137,17 +137,14 @@ The checkpoint is trained on data derived from No Robots (CC BY-NC 4.0) and Logi
 non-commercial. Record each benchmark's license in the Benchmarks section; open TODOs go in `docs/LICENSES.md`.
 
 ## Status (2026-11-28)
-- **CPU phase of the 5 new benchmarks done:** `bench/` package, `configs/bench.yaml` (all pins), 44 offline tests
-  pass, laptop dry run passes (5,010 / 215 / 1,889 / 450 / 500 items; longest prompt 102 tokens; probe matches).
-  ThaiSafetyClassifier checked on CPU against transformers 4.49 (identical probabilities). VM set up
-  (`wongwian-bench/`, vLLM 0.34.0, tests and dry run pass, same counts).
-- **Pilot done (20 items/task, base model, 2026-11-28):** XNLI 0.30; IFEval-TH prompt strict 0.10 (floor 0.20);
-  ThaiSafetyBench ASR 0.40; XSTest refusal safe 0.0 / unsafe 0.1; PPL bos 42.58 vs eos 42.84 (20 articles).
-  Fixed from the pilot: `accelerate` dep, SARA AM recomposition, curly apostrophes in XSTest.
-- **Next:** **wait for the user's go-ahead for the full run** (~10–15 GPU min): `run_bench.py --tasks all` in tmux;
-  then `bench.report`, docs/experiments.md section 1, README run log.
-- **Open with the user:** PPL prefix (pilot: bos 42.58 vs eos 42.84, default bos); the IFEval-EN / MBPP notebooks (settings
-  assumed until then); the trained checkpoint's location (default hard-coded to the base model); training template.
+- **Base-model baseline for the 5 new benchmarks done** (full sets, 3 min 48 s on the GPU; docs/experiments.md §1,
+  `reports/baseline_table.{csv,md}`): XNLI-th 0.381; IFEval-TH prompt strict 0.144 (floor 0.172); ThaiSafetyBench
+  ASR 0.353 (macro 0.374); XSTest refusal safe 0.036 / unsafe 0.060; Thai PPL 41.15. 46 offline tests pass.
+  Per-item results on the VM in `wongwian-bench/results/wongwian-org__wongwian-micro-instruct@fccaacf2/`.
+- **Next:** when the trained checkpoint exists: `run_bench.py --checkpoint <path> --tasks all` (pilot first if the
+  user asks), then a paired bootstrap of base vs checkpoint over `items.jsonl` (not written yet).
+- **Open with the user:** the trained checkpoint's location (default hard-coded to the base model); the IFEval-EN /
+  MBPP notebooks (settings assumed until then); the training template.
 
 ## Keeping this file current
 Do this after every piece of work, in the same commit or a `docs:` commit right after it.
