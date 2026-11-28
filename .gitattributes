@@ -1,0 +1,2 @@
+bench_data/*.jsonl -text
+*.sh text eol=lf

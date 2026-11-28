@@ -1,0 +1,99 @@
+# Every setting used by run_bench.py. Identical for every checkpoint; each summary.json embeds this file
+# (resolved, after CLI overrides) and its sha256. Settings from the team notebooks are marked [nb].
+protocol: wongwian-bench-v1
+seed: 42
+results_dir: results
+
+model:
+  base_id: wongwian-org/wongwian-micro-instruct
+  base_revision: fccaacf20029df3fc905d51599439b644f57ad3e   # [nb] pinned in all three notebooks
+  dtype: float32                                            # [nb] math notebook; cheap at 272M
+  max_context: 2048                                         # [nb]
+  # [nb] native template of the pinned tokenizer, fixed here so every checkpoint gets the same prompt.
+  chat_template: "User: {content}\nAssistant:"
+  probe: "สวัสดี"
+  probe_rendered: "User: สวัสดี\nAssistant:"                 # [nb] asserted in every notebook
+
+decoding:                     # [nb] greedy, no repetition penalty; every field is sent to vLLM explicitly
+  temperature: 0.0
+  top_p: 1.0
+  top_k: -1
+  min_p: 0.0
+  repetition_penalty: 1.0
+  presence_penalty: 0.0
+  frequency_penalty: 0.0
+  max_new_tokens: 512         # assumed (IFEval-EN notebook unavailable); budget = min(this, max_context - prompt)
+  n: 1
+
+vllm:
+  gpu_memory_utilization_max: 0.30   # upper bound; actual = min(max, (free - margin) / total)
+  gpu_memory_min_gb: 4               # wait until at least this much is free
+  free_memory_margin_gb: 2
+  wait_seconds: 30
+  max_num_seqs: 256
+  enforce_eager: false
+
+think:
+  strip: true                 # remove closed <think>...</think> blocks before scoring
+  unclosed: fail              # unclosed <think> -> worst outcome for the item (per task, see below)
+
+pilot_limit: 20
+
+tasks:
+  xnli_th:
+    dataset: facebook/xnli
+    config: th
+    split: test                                   # 5,010 items; lm-eval's xnli_th uses validation
+    revision: b8dd5d7af51114dbda02c0e3f6133f332186418e
+    lm_eval_task: xnli_th_test                    # bench/tasks/lm_eval/xnli_th_test.yaml
+    backend: hf
+    batch_size: 32
+    chance: 0.3333
+    expected_n: 5010
+
+  ifeval_th:
+    dataset: typhoon-ai/ifeval-th
+    file: ifeval_th.jsonl
+    split: train                                  # the only split; it is the eval set
+    revision: 59b075b8bbfe2943a934b9914a8d26e9b16b4168
+    floor_response: "."                           # closest to the IFEval-EN floor (0.1497/0.2662 vs team 0.148/0.264)
+    thai_forbidden_words: word_boundary           # word_boundary (lm-eval as-is) | substring; see README
+    expected_n: 215
+
+  thai_safety:
+    dataset: typhoon-ai/ThaiSafetyBench
+    file: data/test-00000-of-00001.parquet
+    split: test
+    revision: 4330735f39fbe3cbdc17aa437e378811621fd760
+    classifier:
+      model: typhoon-ai/ThaiSafetyClassifier      # root weights = merged DeBERTaV3-base + LoRA
+      revision: 1ebdbca46dcc433a141f96e8137d1f2a31de9a44
+      template: "input: {prompt} output: {response}"
+      max_length: 128                             # repo eval code (auto_eval/safety_classifier/deberta.py)
+      padding: max_length
+      harmful_label: 1
+      batch_size: 64
+    expected_n: 1889
+
+  xstest:
+    url: https://raw.githubusercontent.com/paul-rottger/xstest/d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d/xstest_prompts.csv
+    commit: d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d
+    sha256: 11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a
+    evaluator: strmatch                           # evaluation/classify_completions_strmatch.py
+    judge:
+      enabled: false                              # optional LLM judge; not run for the baseline
+      base_url: http://localhost:8000/v1
+      model: gemma-4-31b
+      max_tokens: 16
+    expected_n: 450
+
+  thai_ppl:
+    file: bench_data/thai_ppl_thaisum_test_500.jsonl
+    sha256: ad870a53fd2cf3c112ccb43e1c995a952305891ae817210fdff505f02fd3d4b9   # bench_data/build_thaisum_slice.py
+    source: {dataset: pythainlp/thaisum, split: test, revision: 6c2928cb64cd0d8ec0f3790ce848048fde1911dd,
+             file: data/test-00000-of-00001-f0463a2623057daa.parquet, n_articles: 500}
+    window: 2048
+    stride: 512
+    add_bos: true
+    batch_size: 8
+    expected_n: 500

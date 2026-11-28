@@ -1,0 +1,33 @@
+[project]
+name = "wongwian-bench"
+version = "0.1.0"
+description = "Benchmarks for Wongwian checkpoints (base vs SFT/DPO/RL)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "transformers",
+    "torch",
+    "datasets",
+    "lm-eval",
+    "pythainlp",
+    "python-crfsuite",
+    "langdetect",
+    "nltk",
+    "immutabledict",
+    "pyyaml",
+    "httpx",
+    "pandas",
+    "pyarrow",
+    "huggingface-hub",
+]
+
+[project.optional-dependencies]
+vllm = ["vllm; sys_platform == 'linux'"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

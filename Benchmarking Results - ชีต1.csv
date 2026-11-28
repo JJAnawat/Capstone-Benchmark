@@ -1,0 +1,9 @@
+,Domain,English Comprehension,,,,Thai Comprehension,,,,,,Math,,,,Thai Culture,Non-math / Multi-step logical reasoning,,Instruction Following,Code,,,General knowledge
+,Benchmark Name,MCTest,Belebele,SST-2,BLiMP,Belebele/tha_Thai,ThaiExam/onet/math,onet/science,onet/social,onet/thai,wisesight_sentiment,Math500 EN,Math500 TH,MGSM EN,MGSM TH,Ben 1,"BBH-logic 10 tasks (direct, log-lik)","BBH-logic 10 tasks (CoT, exact match)",IFEval EN (prompt strict),CoNaLa (BLEU),MBPP (pass@1),HumanEval,"ThaiExam ONET+A-Level+IC, no math (letter, log-lik)"
+,Description,"reading passage, multiple choice 
+(random 0.25)","reading passage, multiple choice
+(random 0.25)","movie review sentiment
+(random 0.5)","grammar
+(random 0.5)",random guessing 0.25 ,,,,,,competition style,,everyday word problem,,,,,,,,,
+,Run,,,,,,,,,,,,,,,,,,,,,,
+,Initial Model (wongwian),0.14,0.14,0.51,0.81,0.039,0.06,0,0.016,0.047,0.012,0.016 (0.004 after manual reviewed),0.01(0 after manual reviewed),0,0,,0.312 (chance 0.310),"0.105 (answer extracted 36.8%, hit 512-token limit 36.2%)",0.129 (do-nothing floor 0.148; inst-level 0.231 vs floor 0.264),0.0197 (2%),0/500 (0.0%),Not run (Expecting flat 0%),0.231 (cloze 0.209; chance 0.214)

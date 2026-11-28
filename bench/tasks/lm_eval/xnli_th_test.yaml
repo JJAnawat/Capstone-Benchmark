@@ -1,0 +1,19 @@
+# lm-eval 0.4.13 xnli_th (xnli_common_yaml + xnli_th.yaml) inlined, evaluated on the test split (5,010)
+# instead of validation. doc_to_choice and the metric are verbatim.
+task: xnli_th_test
+dataset_path: facebook/xnli
+dataset_name: th
+dataset_kwargs:
+  revision: b8dd5d7af51114dbda02c0e3f6133f332186418e
+output_type: multiple_choice
+training_split: train
+test_split: test
+doc_to_text: ''
+doc_to_target: label
+doc_to_choice: '{{[premise+", ถูกต้อง? ใช่, "+hypothesis,premise+", ถูกต้อง? ดังนั้น, "+hypothesis,premise+", ถูกต้อง? ไม่, "+hypothesis]}}'
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0
