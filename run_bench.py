@@ -27,8 +27,8 @@ def load_vm_env(path=ROOT / ".vm_env"):
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--checkpoint", required=True, help="local path or Hub id")
-    p.add_argument("--revision", help="Hub revision (default: resolved head)")
+    p.add_argument("--checkpoint", help="local path or Hub id (default: checkpoint in the config)")
+    p.add_argument("--revision", help="Hub revision (default: checkpoint_revision in the config, else head)")
     p.add_argument("--tasks", required=True, help="comma list or 'all'")
     p.add_argument("--limit", type=int, help="pilot: fixed subset of N items per task (separate output dir)")
     p.add_argument("--dry-run", action="store_true", help="tokenize and check prompts, no model weights")
@@ -46,7 +46,9 @@ def main(argv=None):
     from bench.tasks import TASKS, GENERATIVE, module
 
     cfg = config.load(args.config, args.set)
-    names = TASKS if args.tasks == "all" else [t.strip() for t in args.tasks.split(",") if t.strip()]
+    if not args.checkpoint:
+        args.checkpoint, args.revision = cfg["checkpoint"], args.revision or cfg.get("checkpoint_revision")
+    names =TASKS if args.tasks == "all" else [t.strip() for t in args.tasks.split(",") if t.strip()]
     mods = {n: module(n) for n in names}
     ckpt = runner.checkpoint_info(args.checkpoint, args.revision)
     tok = AutoTokenizer.from_pretrained(args.checkpoint, revision=ckpt.get("revision"))

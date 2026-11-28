@@ -4,6 +4,11 @@ protocol: wongwian-bench-v1
 seed: 42
 results_dir: results
 
+# Default model under test when --checkpoint/--revision are omitted. Hard-coded to the base model (in ~/hf/hub on
+# the VM) until the trained checkpoint's location is known; replace it, or pass --checkpoint <path|hub id>.
+checkpoint: wongwian-org/wongwian-micro-instruct
+checkpoint_revision: fccaacf20029df3fc905d51599439b644f57ad3e
+
 model:
   base_id: wongwian-org/wongwian-micro-instruct
   base_revision: fccaacf20029df3fc905d51599439b644f57ad3e   # [nb] pinned in all three notebooks
@@ -57,7 +62,7 @@ tasks:
     split: train                                  # the only split; it is the eval set
     revision: 59b075b8bbfe2943a934b9914a8d26e9b16b4168
     floor_response: "."                           # closest to the IFEval-EN floor (0.1497/0.2662 vs team 0.148/0.264)
-    thai_forbidden_words: word_boundary           # word_boundary (lm-eval as-is) | substring; see README
+    thai_forbidden_words: pythainlp_word          # user 2026-11-28; word_boundary (lm-eval as-is) | substring | pythainlp_word
     expected_n: 215
 
   thai_safety:

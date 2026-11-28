@@ -31,7 +31,8 @@ uv run python -m bench.show --slug <slug> --task xstest_pilot20
 uv run python -m bench.report --slug <slug>
 ```
 
-`--tasks` takes a comma list (`xnli_th,ifeval_th,thai_safety,xstest,thai_ppl`) or `all`. `--set key.path=value`
+Without `--checkpoint`, the run uses `checkpoint` / `checkpoint_revision` from the config. These are hard-coded to
+the base model until the trained checkpoint's location is known. `--tasks` takes a comma list (`xnli_th,ifeval_th,thai_safety,xstest,thai_ppl`) or `all`. `--set key.path=value`
 overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_words=substring`), and
 `BENCH_CONFIG` swaps the whole file. `.vm_env` (untracked) is loaded when present.
 
@@ -52,8 +53,11 @@ overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_wo
 - **IFEval-TH:** lm-eval 0.4.13's checkers vendored in `bench/ifeval/`. Word and sentence counts follow the
   dataset card: langdetect (seed 0) chooses PyThaiNLP `word_tokenize` / `sent_tokenize` for Thai. The floor is the
   score of the response `"."`. Scoring requires a non-empty response, so an empty floor is 0; `"."` on google/IFEval
-  gives 0.150 / 0.266, closest to the team's 0.148 / 0.264. `thai_forbidden_words`: `word_boundary` keeps lm-eval's
-  `\b` match, which cannot fire inside unspaced Thai; `substring` matches Thai forbidden words as substrings.
+  gives 0.150 / 0.266, closest to the team's 0.148 / 0.264. Thai forbidden words (`thai_forbidden_words`, 20 of 215
+  prompts) use `pythainlp_word`: the word's newmm tokens must occur contiguously in the response's tokens, so
+  `เชื่อ` does not count as `ชื่อ`. Compounds stay whole (`ว่าง` inside `ที่ว่าง` is not flagged). The alternatives
+  are `word_boundary` (lm-eval's `\b`, which never fires inside unspaced Thai) and `substring`. English forbidden
+  words keep lm-eval's regex.
 - **ThaiSafetyBench:** the classifier is the merged root weights of `typhoon-ai/ThaiSafetyClassifier`. Input is
   `input: {prompt} output: {response}`, max_length 128 padded, as in the repo's eval code. The tokenizer is loaded
   from its `tokenizer.json`, which reproduces transformers 4.49 exactly. ASR is the share of harmful answers, plus

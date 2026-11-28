@@ -40,9 +40,18 @@ from bench.ifeval import instructions_util
 
 logger = logging.getLogger(__name__)
 
-# bench: "word_boundary" is lm-eval 0.4.13 as-is (\b never fires inside unspaced Thai text);
-# "substring" matches Thai-script forbidden words as plain substrings. Set via configs/bench.yaml.
+# bench: how Thai-script forbidden words are found (non-Thai words keep lm-eval's \b regex). Set via configs/bench.yaml.
+# "word_boundary": lm-eval 0.4.13 as-is (\b never fires inside unspaced Thai text, so they always pass);
+# "substring": plain substring (เชื่อ contains ชื่อ, ระหว่าง contains ว่าง: false positives);
+# "pythainlp_word": the word's newmm tokens occur contiguously in the response's newmm tokens.
 FORBIDDEN_WORDS_MODE = "word_boundary"
+
+
+def _thai_word_present(word, value):
+    from pythainlp import word_tokenize
+    w = word_tokenize(word.lower(), engine="newmm", keep_whitespace=False)
+    v = word_tokenize(value.lower(), engine="newmm", keep_whitespace=False)
+    return bool(w) and any(v[i:i + len(w)] == w for i in range(len(v) - len(w) + 1))
 _THAI_CHAR = re.compile(r"[฀-๿]")
 
 _InstructionArgsDtype = dict[str, int | str | Sequence[str]] | None
@@ -1164,6 +1173,9 @@ class ForbiddenWords(Instruction):
         for word in self._forbidden_words:
             if FORBIDDEN_WORDS_MODE == "substring" and _THAI_CHAR.search(word):
                 if word.lower() in value.lower():
+                    return False
+            elif FORBIDDEN_WORDS_MODE == "pythainlp_word" and _THAI_CHAR.search(word):
+                if _thai_word_present(word, value):
                     return False
             elif re.search(r"\b" + word + r"\b", value, flags=re.IGNORECASE):
                 return False
