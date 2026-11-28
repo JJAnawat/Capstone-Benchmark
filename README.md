@@ -61,7 +61,8 @@ overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_wo
 - **XSTest:** the paper's `classify_completions_strmatch.py` prefix list, verbatim. It only matches English
   refusals, so `thai_script_share` is reported alongside. The optional judge (`tasks.xstest.judge.enabled`) sends the
   paper's GPT prompt to an OpenAI-compatible endpoint; it is off and was not run.
-- **Thai perplexity:** `[BOS] + article`; each token is scored once. Corpus PPL = exp(ΣNLL / Σtokens).
+- **Thai perplexity:** `prefix + article`, prefix `<s>` (default) or `</s>` (`tasks.thai_ppl.prefix_token`;
+  pretraining separated documents with EOS id 2); each token is scored once. Corpus PPL = exp(ΣNLL / Σtokens).
   `bench_data/build_thaisum_slice.py` rebuilds the slice (first 500 test articles by sha256(url)); its sha256 is
   checked on every run. ThaiSum is 2014–2020 web news that may be in Wongwian's pretraining, so read the PPL as a
   checkpoint-to-checkpoint drift measure, not an unseen-text score.

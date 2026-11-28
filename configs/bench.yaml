@@ -94,6 +94,6 @@ tasks:
              file: data/test-00000-of-00001-f0463a2623057daa.parquet, n_articles: 500}
     window: 2048
     stride: 512
-    add_bos: true
-    batch_size: 8
+    # bos (<s>, as the notebooks' BLiMP) | eos (</s>: pretraining separated documents with EOS id 2, no BOS)
+    prefix_token: bos
     expected_n: 500

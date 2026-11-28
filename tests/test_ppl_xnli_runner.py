@@ -83,3 +83,9 @@ def test_generative_count_check_and_dry_run(make_ctx, cfg):
     cfg["tasks"]["xstest"]["expected_n"] = 5
     rep = runner.run_generative(make_ctx("xstest", dry_run=True, limit=2), ToyTask)
     assert rep["n"] == 2 and rep["examples"][0].startswith("User: q")
+
+
+def test_prefix_ids(tok):
+    assert thai_ppl.prefix_ids(tok, "bos") == [1] and thai_ppl.prefix_ids(tok, "eos") == [2]
+    with pytest.raises(ValueError):
+        thai_ppl.prefix_ids(tok, "none")

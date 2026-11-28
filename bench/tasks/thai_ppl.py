@@ -1,7 +1,7 @@
-"""Held-out Thai perplexity on a frozen ThaiSum test slice: token-level, [BOS] + article, sliding window.
+"""Held-out Thai perplexity on a frozen ThaiSum test slice: token-level, prefix token + article, sliding window.
 
 Windows of `window` tokens advance by `stride`; each window scores only the tokens no earlier window scored, so
-every token after BOS is scored exactly once. Corpus PPL = exp(sum NLL / sum tokens); bits-per-byte too.
+every token after the prefix (prefix_token: bos | eos) is scored exactly once. Corpus PPL = exp(sum NLL / sum tokens); bits-per-byte too.
 """
 
 import math
@@ -41,6 +41,14 @@ def article_nll(model, ids, window, stride, torch):
     return total, count
 
 
+def prefix_ids(tok, kind):
+    """Context token before each article: bos (<s>) or eos (</s>, the document separator in pretraining)."""
+    ids = {"bos": tok.bos_token_id, "eos": tok.eos_token_id}
+    if kind not in ids or ids[kind] is None:
+        raise ValueError(f"prefix_token must be bos or eos with a defined id, got {kind!r}")
+    return [ids[kind]]
+
+
 def load_texts(ctx):
     t = ctx.tcfg
     path = config.ROOT / t["file"]
@@ -61,7 +69,8 @@ def run(ctx):
     if ctx.limit:
         rows = rows[:ctx.limit]
     tok = ctx.tokenizer
-    enc = [([tok.bos_token_id] if t["add_bos"] else []) + tok.encode(r["text"], add_special_tokens=False) for r in rows]
+    prefix = prefix_ids(tok, t["prefix_token"])
+    enc = [prefix + tok.encode(r["text"], add_special_tokens=False) for r in rows]
     record.update(tokens_total=sum(len(e) - 1 for e in enc), tokens_max=max(len(e) for e in enc))
     if ctx.dry_run:
         return None, dict(dry_run=True, n=len(rows), **{k: record[k] for k in ("tokens_total", "tokens_max")}), record
