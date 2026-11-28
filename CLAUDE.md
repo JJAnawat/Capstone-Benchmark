@@ -77,8 +77,9 @@ BBH, CoNaLa and MBPP notebooks are not in the repo. Added in `bench/` (2026-11-2
 ## Where things run
 - **Laptop (Windows 11):** coding and offline tests (`uv run pytest`); no GPU. Shells: PowerShell and Git Bash.
 - **GPU VM (A100 40GB, Linux):** Claude drives it with `ssh -o BatchMode=yes aicookie@193.122.152.236 '…'`.
-  - Repos live on the shared mount `/lambda/nfs/Fusion-SFT/aicookie/`. This repo: TODO (path). Run `pwd` first.
-    `/home/aicookie/Capstone-Distillation` is an old clone the user keeps; never work there.
+  - Repos live on the shared mount `/lambda/nfs/Fusion-SFT/aicookie/`. This repo: `wongwian-bench/`
+    (cloned 2026-11-28; `uv` is `~/.local/bin/uv`). `Capstone-benchmark/` there is someone's earlier ThaiCLI judging
+    folder (not git): don't touch. `/home/aicookie/Capstone-Distillation` is an old clone; never work there.
   - Code gets there by commit, push, then `git pull` on the VM. Over SSH use `.venv/bin/...`.
   - Results come back by SSH (grep/tail) or scp into `data/vm/<name>/` on the laptop (gitignored).
   - `.vm_env` (untracked) sets `HF_HOME=$HOME/hf` and `VLLM_CACHE_ROOT`; load it in every entry point. Tokens live
@@ -130,9 +131,10 @@ non-commercial. Record each benchmark's license in the Benchmarks section; open 
 ## Status (2026-11-28)
 - **CPU phase of the 5 new benchmarks done:** `bench/` package, `configs/bench.yaml` (all pins), 37 offline tests
   pass, laptop dry run passes (5,010 / 215 / 1,889 / 450 / 500 items; longest prompt 102 tokens; probe matches).
-  ThaiSafetyClassifier checked on CPU against transformers 4.49 (identical probabilities).
-- **Next:** VM setup (repo path, `uv sync --extra vllm`, dry run); then in a GPU window the 20-item pilots (~5 GPU
-  min), show the outputs, full runs (~10–15 GPU min), `bench.report`, docs/experiments.md section 1.
+  ThaiSafetyClassifier checked on CPU against transformers 4.49 (identical probabilities). VM set up
+  (`wongwian-bench/`, vLLM 0.34.0, tests and dry run pass, same counts).
+- **Next (needs a GPU window):** 20-item pilots (~5 GPU min), show the outputs, full runs (~10–15 GPU min),
+  `bench.report`, docs/experiments.md section 1, README run log.
 - **Open with the user:** IFEval-TH Thai forbidden words (`word_boundary` vs `substring`, 20 of 215 prompts);
   the IFEval-EN / MBPP notebooks (settings assumed until then); checkpoint location; training template.
 
