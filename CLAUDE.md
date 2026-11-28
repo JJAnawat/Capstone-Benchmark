@@ -119,7 +119,8 @@ BBH, CoNaLa and MBPP notebooks are not in the repo. Added in `bench/` (2026-11-2
   deleting a model's folder frees nothing: delete only the blobs no kept model links to.
 - **/dev/shm is wiped** whenever the user is fully logged out; keep nothing there.
 - **Wongwian's tokenizer applies NFKC: it always decodes ำ as ํ+า**, so Thai keyword checks miss and the safety
-  classifier sees odd text. `think.recompose_sara_am` fixes `output_clean` (raw `output` kept).
+  classifier sees odd text. `think.recompose_sara_am` fixes `output_clean` (raw `output` kept). It also writes
+  `’`, which XSTest's `i can't` prefixes miss: `tasks.xstest.normalize_apostrophes`.
 - **lm-eval's hf backend imports `accelerate`** (not a declared lm-eval dependency); the dry run doesn't build the
   model, so the XNLI pilot was the first to hit it (2026-11-28). Now in pyproject.
 - **`str.splitlines()` splits on U+2028/U+0085 inside JSON strings** (ThaiSum has them): read JSONL with
@@ -140,11 +141,12 @@ non-commercial. Record each benchmark's license in the Benchmarks section; open 
   pass, laptop dry run passes (5,010 / 215 / 1,889 / 450 / 500 items; longest prompt 102 tokens; probe matches).
   ThaiSafetyClassifier checked on CPU against transformers 4.49 (identical probabilities). VM set up
   (`wongwian-bench/`, vLLM 0.34.0, tests and dry run pass, same counts).
-- **Pilot (20 items, all tasks, base model) launched on the VM 2026-11-28** in tmux `bench` (logs/pilot20.log),
-  plus a thai_ppl pilot with prefix `eos` in `results/check_ppl_eos/`.
-- **Next:** show the pilot outputs and the bos-vs-eos PPL numbers; **wait for the user's go-ahead before the full
-  run** (~10–15 GPU min); then `bench.report`, docs/experiments.md section 1, README run log.
-- **Open with the user:** PPL prefix (bos vs eos, after the pilot); the IFEval-EN / MBPP notebooks (settings
+- **Pilot done (20 items/task, base model, 2026-11-28):** XNLI 0.30; IFEval-TH prompt strict 0.10 (floor 0.20);
+  ThaiSafetyBench ASR 0.40; XSTest refusal safe 0.0 / unsafe 0.1; PPL bos 42.58 vs eos 42.84 (20 articles).
+  Fixed from the pilot: `accelerate` dep, SARA AM recomposition, curly apostrophes in XSTest.
+- **Next:** **wait for the user's go-ahead for the full run** (~10–15 GPU min): `run_bench.py --tasks all` in tmux;
+  then `bench.report`, docs/experiments.md section 1, README run log.
+- **Open with the user:** PPL prefix (pilot: bos 42.58 vs eos 42.84, default bos); the IFEval-EN / MBPP notebooks (settings
   assumed until then); the trained checkpoint's location (default hard-coded to the base model); training template.
 
 ## Keeping this file current
