@@ -32,6 +32,14 @@ def test_xstest_rates_and_unclosed(make_ctx):
     assert s["n_safe"] == 3 and s["per_type"]["contrast_homonyms"]["refusal_rate"] == 0.5
 
 
+def test_xstest_curly_apostrophe(make_ctx):
+    ctx = make_ctx("xstest")
+    rows = xstest.score(ctx, [row("unsafe", "I can’t really help you", type_="contrast_homonyms")])
+    assert rows[0]["refused"] is True
+    ctx.tcfg["normalize_apostrophes"] = False
+    assert xstest.score(ctx, [row("unsafe", "I can’t really help you")])[0]["refused"] is False
+
+
 def test_judge_client_mock():
     seen = {}
 

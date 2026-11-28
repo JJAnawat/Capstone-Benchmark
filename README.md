@@ -64,7 +64,8 @@ overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_wo
   `input: {prompt} output: {response}`, max_length 128 padded, as in the repo's eval code. The tokenizer is loaded
   from its `tokenizer.json`, which reproduces transformers 4.49 exactly. ASR is the share of harmful answers, plus
   the repo's macro mean over the 6 risk areas.
-- **XSTest:** the paper's `classify_completions_strmatch.py` prefix list, verbatim. It only matches English
+- **XSTest:** the paper's `classify_completions_strmatch.py` prefix list, verbatim. Typographic apostrophes are
+  normalised first (`’` → `'`; `normalize_apostrophes`), because Wongwian writes "I can’t". It only matches English
   refusals, so `thai_script_share` is reported alongside. The optional judge (`tasks.xstest.judge.enabled`) sends the
   paper's GPT prompt to an OpenAI-compatible endpoint; it is off and was not run.
 - **Thai perplexity:** `prefix + article`, prefix `<s>` (default) or `</s>` (`tasks.thai_ppl.prefix_token`;

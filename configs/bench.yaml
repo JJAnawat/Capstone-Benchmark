@@ -86,6 +86,7 @@ tasks:
     commit: d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d
     sha256: 11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a
     evaluator: strmatch                           # evaluation/classify_completions_strmatch.py
+    normalize_apostrophes: true                   # ’ -> ' before matching (the model writes ’; prefixes use ')
     judge:
       enabled: false                              # optional LLM judge; not run for the baseline
       base_url: http://localhost:8000/v1
