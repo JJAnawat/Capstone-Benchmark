@@ -118,6 +118,8 @@ BBH, CoNaLa and MBPP notebooks are not in the repo. Added in `bench/` (2026-11-2
   the shared mount (admin-approved). The HF cache keeps files in a shared `~/hf/hub/blobs/<prefix>/<sha256>`, so
   deleting a model's folder frees nothing: delete only the blobs no kept model links to.
 - **/dev/shm is wiped** whenever the user is fully logged out; keep nothing there.
+- **lm-eval's hf backend imports `accelerate`** (not a declared lm-eval dependency); the dry run doesn't build the
+  model, so the XNLI pilot was the first to hit it (2026-11-28). Now in pyproject.
 - **`str.splitlines()` splits on U+2028/U+0085 inside JSON strings** (ThaiSum has them): read JSONL with
   `split("\n")` (`bench/store.read_jsonl`).
 - **transformers 5.x DeBERTa-v3 tokenizer maps some Thai chars to [UNK]**, which changes ThaiSafetyClassifier labels:
