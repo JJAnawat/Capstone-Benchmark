@@ -81,3 +81,13 @@ def test_report_existing_and_pending(tmp_path):
     assert len(new) == 5 and all(r[-1] == "pending" for r in new)
     report.write(rows + new, tmp_path / "out")
     assert (tmp_path / "out" / "baseline_table.md").read_text(encoding="utf-8").count("\n") == 25
+
+
+def test_recompose_sara_am_in_merge():
+    from bench.think import recompose_sara_am
+    assert recompose_sara_am("คําตอบ จมน้ํา") == "คำตอบ จมน้ำ"
+    items = [dict(id="a", prompt="q", prompt_ids=[1], prompt_tokens=1, budget=5)]
+    gens = {"a": dict(output=" คําตอบ", generated_tokens=2, finish_reason="stop")}
+    row = runner.merge(items, gens)[0]
+    assert row["output"] == " คําตอบ" and row["output_clean"] == " คำตอบ"
+    assert runner.merge(items, gens, sara_am=False)[0]["output_clean"] == " คําตอบ"

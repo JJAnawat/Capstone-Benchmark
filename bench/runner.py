@@ -14,7 +14,7 @@ from pathlib import Path
 
 from bench import chat, config, store
 from bench.tasks import GENERATIVE
-from bench.think import strip_think
+from bench.think import recompose_sara_am, strip_think
 
 PACKAGES = ["vllm", "transformers", "torch", "lm_eval", "pythainlp", "langdetect", "nltk", "datasets",
             "huggingface-hub", "tokenizers"]
@@ -133,11 +133,13 @@ def generate(ctx, items):
     return {r["id"]: r for r in store.read_jsonl(path)}
 
 
-def merge(items, gens):
+def merge(items, gens, sara_am=True):
     rows = []
     for it in items:
         g = gens[it["id"]]
         clean, unclosed = strip_think(g["output"])
+        if sara_am:
+            clean = recompose_sara_am(clean)
         row = {k: v for k, v in it.items() if k != "prompt_ids"}
         row.update(output=g["output"], output_clean=clean, think_unclosed=unclosed,
                    generated_tokens=g["generated_tokens"], finish_reason=g["finish_reason"],
@@ -158,7 +160,7 @@ def run_generative(ctx, mod):
                             for b in bad])
     if ctx.dry_run:
         return dry_report(ctx, items, bad)
-    rows = merge(items, generate(ctx, items))
+    rows = merge(items, generate(ctx, items), ctx.cfg["think"]["recompose_sara_am"])
     started = time.perf_counter()
     rows = mod.score(ctx, rows)
     ctx.timings["score_s"] = round(time.perf_counter() - started, 1)

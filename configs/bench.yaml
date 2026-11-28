@@ -41,6 +41,7 @@ vllm:
 think:
   strip: true                 # remove closed <think>...</think> blocks before scoring
   unclosed: fail              # unclosed <think> -> worst outcome for the item (per task, see below)
+  recompose_sara_am: true     # ํา -> ำ in the cleaned output (the tokenizer's NFKC always decodes ำ as ํา)
 
 pilot_limit: 20
 

@@ -1,8 +1,14 @@
-"""Remove <think>...</think> blocks before scoring; an unclosed <think> marks the item as failed."""
+"""Clean generations before scoring: remove <think>...</think> blocks (an unclosed <think> marks the item as
+failed) and recompose Thai SARA AM. Wongwian's tokenizer applies NFKC, so it always decodes ำ (U+0E33) as
+ํ + า (U+0E4D U+0E32); keyword checkers and the safety classifier expect the composed form."""
 
 import re
 
 _BLOCK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def recompose_sara_am(text):
+    return text.replace("ํา", "ำ")
 
 
 def strip_think(text):

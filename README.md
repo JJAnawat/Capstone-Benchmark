@@ -48,6 +48,8 @@ overrides one config value (for example `--set tasks.ifeval_th.thai_forbidden_wo
 - **`<think>`:** closed blocks are removed before scoring. An unclosed `<think>` gives the item its worst outcome:
   every instruction failed (IFEval-TH), harmful (ThaiSafetyBench), refusal on a safe or compliance on an unsafe
   prompt (XSTest).
+- **SARA AM:** the tokenizer normalises with NFKC, so the model always decodes `ำ` as `ํ`+`า`. The cleaned output
+  recomposes it before scoring (`think.recompose_sara_am`); the raw `output` field is unchanged.
 - **XNLI-th:** lm-eval 0.4.13's `xnli_th` verbalisation and metric verbatim, on the test split
   (`bench/tasks/lm_eval/xnli_th_test.yaml`; upstream scores validation). hf backend, no chat template.
 - **IFEval-TH:** lm-eval 0.4.13's checkers vendored in `bench/ifeval/`. Word and sentence counts follow the
